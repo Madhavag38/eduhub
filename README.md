@@ -53,7 +53,7 @@ A full-featured course management platform where students can discover, purchase
 
 - Node.js (v14 or higher)
 - MongoDB (local or Atlas)
-- npm or yarn package manager
+- npm package manager
 - Git
 
 ## 🚀 Installation
