@@ -19,9 +19,6 @@ export const AuthProvider = ({ children }) => {
   const [userType, setUserType] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-
-  // Calculate initial auth state directly during render
-  // This avoids the need for an Effect that calls setState
   const getInitialAuthState = () => {
     const token = localStorage.getItem('token');
     const storedUserType = localStorage.getItem('userType');
@@ -37,10 +34,6 @@ export const AuthProvider = ({ children }) => {
       userType: null
     };
   };
-
-  // We don't need an Effect - we can compute this during initialization
-  // But since we need to set loading to false after initial check,
-  // we'll use useEffect only for that
   useEffect(() => {
     const token = localStorage.getItem('token');
     const storedUserType = localStorage.getItem('userType');
@@ -65,7 +58,6 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       localStorage.setItem('userType', type);
       
-      // Clear mock purchases for new login session
       sessionStorage.setItem('mockPurchasesCleared', 'true');
       localStorage.removeItem('mockPurchasedCourses');
       
@@ -97,7 +89,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    // Clear all user-specific data from localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('userType');
     

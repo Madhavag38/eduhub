@@ -2,7 +2,6 @@ import React from 'react';
 import { FaCheckCircle, FaCircle } from 'react-icons/fa';
 
 const CourseProgress = ({ lessons, completedLessons }) => {
-  // Calculate progress percentage
   const progress = lessons.length > 0 ? (completedLessons.length / lessons.length) * 100 : 0;
 
   return (
@@ -11,7 +10,7 @@ const CourseProgress = ({ lessons, completedLessons }) => {
         Your Progress
       </h3>
       
-      {/* Progress Bar */}
+      {}
       <div className="mb-6">
         <div className="flex justify-between mb-2">
           <span className="text-gray-600 dark:text-gray-300">Course Completion</span>
@@ -27,7 +26,7 @@ const CourseProgress = ({ lessons, completedLessons }) => {
         </div>
       </div>
       
-      {/* Lessons List */}
+      {}
       <div className="space-y-3">
         <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-3">
           Course Content ({completedLessons.length}/{lessons.length} completed)

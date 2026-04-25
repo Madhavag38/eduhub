@@ -8,12 +8,11 @@ import {
   addToWishlist,
   removeFromWishlist
 } from '../services/api';
-import { processMockPayment } from '../services/realPayment';
+import { processMockPayment } from '../services/mockPayment';
 import CourseCard from '../components/CourseCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import { FaSearch, FaFilter } from 'react-icons/fa';
-
 const Courses = () => {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
