@@ -6,6 +6,7 @@ const { adminRoute } = require("./routes/admin");
 const { userRoute } = require("./routes/user");
 const { courseRoute } = require("./routes/course");
 const { wishlistRoute } = require("./routes/wishlist"); 
+const { paymentRoute } = require("./routes/payment");
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -13,6 +14,7 @@ app.use("/api/v1/user", userRoute);
 app.use("/api/v1/admin", adminRoute);
 app.use("/api/v1/course", courseRoute);
 app.use("/api/v1/wishlist", wishlistRoute); 
+app.use("/api/v1/payment", paymentRoute);
 async function main() {
     try {
         await mongoose.connect(process.env.MONGO_URL);
