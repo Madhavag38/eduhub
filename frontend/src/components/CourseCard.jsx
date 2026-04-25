@@ -2,9 +2,11 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaRupeeSign, FaShoppingCart, FaHeart, FaRegHeart } from 'react-icons/fa';
 import { useAuth } from '../contexts/AuthContext';
+
 const CourseCard = ({ 
   course, 
   onPurchase, 
+  onPurchaseSuccess,
   isPurchased = false, 
   isInWishlist = false, 
   onToggleWishlist,
@@ -13,6 +15,7 @@ const CourseCard = ({
 }) => {
   const navigate = useNavigate();
   const { isAuthenticated, userType } = useAuth();
+
   const handlePurchaseClick = (e) => {
     e.stopPropagation();
     if (isPurchased) {
@@ -21,15 +24,18 @@ const CourseCard = ({
       onPurchase(course._id);
     }
   };
+
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     if (!updatingWishlist && onToggleWishlist) {
       onToggleWishlist(course._id);
     }
   };
+
   const handleCardClick = () => {
     navigate(`/course/${course._id}`);
   };
+
   return (
     <div 
       className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 cursor-pointer"
@@ -40,15 +46,17 @@ const CourseCard = ({
           src={course.imageurl || 'https://via.placeholder.com/400x300?text=Course+Image'}
           alt={course.title}
           className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-300"
-        /> 
-        {}
+        />
+        
+        {/* Price Badge */}
         {course.price && (
           <div className="absolute bottom-3 left-3 bg-primary-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
             <FaRupeeSign className="inline mr-1" />
             {course.price}
           </div>
         )}
-        {}
+        
+        {/* Wishlist Button - Only show for non-purchased courses */}
         {isAuthenticated && userType === 'user' && !isPurchased && (
           <button
             onClick={handleWishlistClick}
@@ -64,14 +72,16 @@ const CourseCard = ({
             )}
           </button>
         )}
-      </div>      
+      </div>
+      
       <div className="p-6">
         <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2 hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-2">
           {course.title}
         </h3>
         <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
           {course.description}
-        </p>       
+        </p>
+        
         <div className="flex items-center justify-between">
           <button
             onClick={handlePurchaseClick}
@@ -101,4 +111,5 @@ const CourseCard = ({
     </div>
   );
 };
+
 export default CourseCard;

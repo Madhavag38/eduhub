@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { 
   getAllCourses, 
   getUserPurchases,
@@ -7,12 +8,14 @@ import {
   addToWishlist,
   removeFromWishlist
 } from '../services/api';
-import { processMockPayment } from '../services/mockPayment'; // Import mock payment
+import { processMockPayment } from '../services/mockPayment';
 import CourseCard from '../components/CourseCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import { FaSearch, FaFilter } from 'react-icons/fa';
+
 const Courses = () => {
+  const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [filteredCourses, setFilteredCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,9 +25,12 @@ const Courses = () => {
   const [purchasing, setPurchasing] = useState({});
   const [updatingWishlist, setUpdatingWishlist] = useState({});
   const { isAuthenticated, userType } = useAuth();
+  
+  // Filter states
   const [priceRange, setPriceRange] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
   const [showFilters, setShowFilters] = useState(false);
+
   useEffect(() => {
     fetchCourses();
     if (isAuthenticated && userType === 'user') {
@@ -32,9 +38,11 @@ const Courses = () => {
       fetchWishlist();
     }
   }, [isAuthenticated]);
+
   useEffect(() => {
     applyFiltersAndSort();
   }, [searchTerm, priceRange, sortBy, courses]);
+
   const fetchCourses = async () => {
     try {
       const response = await getAllCourses();
@@ -47,12 +55,16 @@ const Courses = () => {
       setLoading(false);
     }
   };
+
   const fetchPurchasedCourses = async () => {
     try {
       const response = await getUserPurchases();
       const purchasedIds = response.data.purchase?.map(p => p.courseId) || [];
+      
+      // Also check mock purchased courses from localStorage
       const mockPurchased = JSON.parse(localStorage.getItem('mockPurchasedCourses') || '[]');
       const allPurchasedIds = [...new Set([...purchasedIds, ...mockPurchased])];
+      
       setPurchasedCourses(allPurchasedIds);
     } catch (error) {
       console.error('Failed to fetch purchases:', error);
@@ -61,6 +73,7 @@ const Courses = () => {
       setPurchasedCourses(mockPurchased);
     }
   };
+
   const fetchWishlist = async () => {
     try {
       const response = await getWishlist();
@@ -72,12 +85,15 @@ const Courses = () => {
       setWishlistIds([]);
     }
   };
+
   const handleToggleWishlist = async (courseId) => {
     if (!isAuthenticated) {
       toast.error('Please login to add courses to wishlist');
       return;
     }
+
     setUpdatingWishlist(prev => ({ ...prev, [courseId]: true }));
+    
     try {
       if (wishlistIds.includes(courseId)) {
         await removeFromWishlist(courseId);
@@ -95,14 +111,19 @@ const Courses = () => {
       setUpdatingWishlist(prev => ({ ...prev, [courseId]: false }));
     }
   };
+
   const applyFiltersAndSort = () => {
     let filtered = [...courses];
+
+    // Search filter
     if (searchTerm) {
       filtered = filtered.filter(course =>
         course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         course.description?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
+
+    // Price filter
     if (priceRange !== 'all') {
       filtered = filtered.filter(course => {
         if (priceRange === '0-500') {
@@ -117,34 +138,67 @@ const Courses = () => {
         return true;
       });
     }
+
+    // Sort
     if (sortBy === 'price-low') {
       filtered.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-high') {
       filtered.sort((a, b) => b.price - a.price);
     }
+
     setFilteredCourses(filtered);
   };
+
+  // Mock purchase handler - uses mock payment
   const handlePurchase = async (courseId) => {
     if (!isAuthenticated) {
       toast.error('Please login to purchase this course');
       return;
     }
+    
     setPurchasing(prev => ({ ...prev, [courseId]: true }));
+    
+    // Find the course object
     const course = courses.find(c => c._id === courseId);
+    
+    // Use mock payment system
     processMockPayment(course, () => {
+      // Success callback
       handlePurchaseSuccess(courseId);
-    });  
+    });
+    
     setPurchasing(prev => ({ ...prev, [courseId]: false }));
   };
+
+  // Purchase success handler - refreshes purchased courses and removes from wishlist
   const handlePurchaseSuccess = (courseId) => {
+    // Refresh purchased courses list
     fetchPurchasedCourses();
+    
+    // Remove from wishlist if present
     if (wishlistIds.includes(courseId)) {
       setWishlistIds(wishlistIds.filter(id => id !== courseId));
+      // Also remove from backend wishlist
       removeFromWishlist(courseId).catch(console.error);
     }
-    fetchCourses();
+    
+    // Show success message with link to My Courses
+    toast.success(
+      <div>
+        Course purchased successfully!
+        <button 
+          onClick={() => navigate('/my-courses')}
+          className="ml-2 text-blue-500 underline"
+        >
+          Go to My Courses
+        </button>
+      </div>,
+      { duration: 5000 }
+    );
   };
+
   if (loading) return <LoadingSpinner />;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-8">
@@ -152,11 +206,12 @@ const Courses = () => {
         <p className="text-lg text-gray-600 dark:text-gray-300">
           Discover our curated collection of courses designed to help you grow
         </p>
-      </div>      
-      {}
+      </div>
+      
+      {/* Search and Filters */}
       <div className="mb-8">
         <div className="flex flex-col md:flex-row gap-4">
-          {}
+          {/* Search Bar */}
           <div className="flex-1 relative">
             <FaSearch className="absolute left-3 top-3 text-gray-400" />
             <input
@@ -166,8 +221,9 @@ const Courses = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="input-field pl-10"
             />
-          </div>          
-          {}
+          </div>
+          
+          {/* Filter Toggle Button */}
           <button
             onClick={() => setShowFilters(!showFilters)}
             className="flex items-center space-x-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -175,8 +231,9 @@ const Courses = () => {
             <FaFilter />
             <span>Filters</span>
           </button>
-        </div>        
-        {}
+        </div>
+        
+        {/* Filter Panel */}
         {showFilters && (
           <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-md animate-fade-in">
             <div className="grid md:grid-cols-2 gap-4">
@@ -195,7 +252,8 @@ const Courses = () => {
                   <option value="1000-2000">₹1000 - ₹2000</option>
                   <option value="2000-plus">₹2000+</option>
                 </select>
-              </div>              
+              </div>
+              
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Sort By
@@ -213,12 +271,14 @@ const Courses = () => {
             </div>
           </div>
         )}
-      </div>      
-      {}
+      </div>
+      
+      {/* Results Count */}
       <div className="mb-4 text-gray-600 dark:text-gray-400">
         Found {filteredCourses.length} course{filteredCourses.length !== 1 ? 's' : ''}
-      </div>     
-      {}
+      </div>
+      
+      {/* Courses Grid */}
       {filteredCourses.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl shadow-md">
           <p className="text-gray-500 dark:text-gray-400 text-lg mb-4">
@@ -265,4 +325,5 @@ const Courses = () => {
     </div>
   );
 };
+
 export default Courses;
